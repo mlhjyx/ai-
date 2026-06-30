@@ -1,0 +1,680 @@
+openapi: 3.0.3
+info:
+  title: AI 出海增长系统 API Contract
+  version: 0.3.0
+  description: |
+    Contract-first API draft for the v0.3 product and engineering package.
+    This specification is not generated from backend implementation yet.
+servers:
+  - url: https://api.example.local/v1
+    description: Placeholder enterprise instance endpoint
+tags:
+  - name: Product DNA
+  - name: Campaigns
+  - name: Accounts
+  - name: Routes
+  - name: Actions
+  - name: Replies
+  - name: Review
+paths:
+  /product-materials:
+    post:
+      tags: [Product DNA]
+      summary: Create a product material record after file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductMaterialRequest'
+      responses:
+        '201':
+          description: Material accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMaterial'
+  /product-dna/{productDnaId}:
+    get:
+      tags: [Product DNA]
+      summary: Get a Product DNA version
+      parameters:
+        - $ref: '#/components/parameters/ProductDnaId'
+      responses:
+        '200':
+          description: Product DNA
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDna'
+  /product-dna/{productDnaId}/confirm:
+    post:
+      tags: [Product DNA]
+      summary: Confirm or reject a Product DNA version
+      parameters:
+        - $ref: '#/components/parameters/ProductDnaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewDecision'
+      responses:
+        '200':
+          description: Review result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDna'
+  /campaigns:
+    get:
+      tags: [Campaigns]
+      summary: List campaigns
+      responses:
+        '200':
+          description: Campaign list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Campaign'
+    post:
+      tags: [Campaigns]
+      summary: Create a campaign from Product DNA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCampaignRequest'
+      responses:
+        '201':
+          description: Campaign created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+  /campaigns/{campaignId}:
+    get:
+      tags: [Campaigns]
+      summary: Get campaign detail
+      parameters:
+        - $ref: '#/components/parameters/CampaignId'
+      responses:
+        '200':
+          description: Campaign
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+  /campaigns/{campaignId}/accounts:
+    get:
+      tags: [Accounts]
+      summary: List matched accounts for a campaign
+      parameters:
+        - $ref: '#/components/parameters/CampaignId'
+        - name: temperature
+          in: query
+          schema:
+            type: string
+            enum: [hot, warm, cold]
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: industry
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Account'
+  /accounts/{accountId}:
+    get:
+      tags: [Accounts]
+      summary: Get account detail
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Account detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountDetail'
+  /routes/recommend:
+    post:
+      tags: [Routes]
+      summary: Recommend an acquisition route
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteRecommendationRequest'
+      responses:
+        '200':
+          description: Route recommendation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcquisitionRoute'
+  /actions:
+    get:
+      tags: [Actions]
+      summary: List action queue
+      parameters:
+        - name: campaignId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ActionStatus'
+      responses:
+        '200':
+          description: Action list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ActionItem'
+  /actions/{actionId}/status:
+    patch:
+      tags: [Actions]
+      summary: Update action status
+      parameters:
+        - $ref: '#/components/parameters/ActionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  $ref: '#/components/schemas/ActionStatus'
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Updated action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionItem'
+  /replies:
+    get:
+      tags: [Replies]
+      summary: List replies
+      responses:
+        '200':
+          description: Reply list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reply'
+  /replies/{replyId}/handoff:
+    post:
+      tags: [Replies]
+      summary: Convert a reply into a sales handoff opportunity
+      parameters:
+        - $ref: '#/components/parameters/ReplyId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ownerUserId:
+                  type: string
+                note:
+                  type: string
+      responses:
+        '201':
+          description: Opportunity created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Opportunity'
+  /review-metrics:
+    get:
+      tags: [Review]
+      summary: Get campaign review metrics
+      parameters:
+        - name: campaignId
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Review metrics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReviewMetric'
+components:
+  parameters:
+    ProductDnaId:
+      name: productDnaId
+      in: path
+      required: true
+      schema:
+        type: string
+    CampaignId:
+      name: campaignId
+      in: path
+      required: true
+      schema:
+        type: string
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+    ActionId:
+      name: actionId
+      in: path
+      required: true
+      schema:
+        type: string
+    ReplyId:
+      name: replyId
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    ReviewDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approved, rejected]
+        note:
+          type: string
+    CreateProductMaterialRequest:
+      type: object
+      required: [productId, fileName, sourceType]
+      properties:
+        productId:
+          type: string
+        fileName:
+          type: string
+        sourceType:
+          type: string
+          enum: [file, website, manual_note]
+        sourceUri:
+          type: string
+    ProductMaterial:
+      type: object
+      required: [id, productId, fileName, parseStatus]
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        fileName:
+          type: string
+        sourceType:
+          type: string
+        sourceUri:
+          type: string
+        parseStatus:
+          type: string
+          enum: [uploaded, parsing, parsed, failed, needs_review]
+    ProductDna:
+      type: object
+      required: [id, productId, version, status, completeness]
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+          enum: [drafted, needs_review, approved, rejected, stale]
+        completeness:
+          type: integer
+          minimum: 0
+          maximum: 100
+        basicInfo:
+          type: object
+        sellingPoints:
+          type: array
+          items:
+            type: object
+        targetCustomerHypotheses:
+          type: array
+          items:
+            type: object
+        scenarios:
+          type: array
+          items:
+            type: object
+        objections:
+          type: array
+          items:
+            type: object
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductDnaGap'
+    ProductDnaGap:
+      type: object
+      required: [type, title, severity]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+        recommendedAction:
+          type: string
+    CreateCampaignRequest:
+      type: object
+      required: [productId, productDnaId, name]
+      properties:
+        productId:
+          type: string
+        productDnaId:
+          type: string
+        name:
+          type: string
+        countries:
+          type: array
+          items:
+            type: string
+        industries:
+          type: array
+          items:
+            type: string
+        accountTypes:
+          type: array
+          items:
+            type: string
+        allowedChannels:
+          type: array
+          items:
+            type: string
+    Campaign:
+      type: object
+      required: [id, name, status]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        market:
+          type: string
+        status:
+          type: string
+          enum: [draft, ready, running, paused, reviewing, archived]
+        health:
+          type: integer
+    Account:
+      type: object
+      required: [id, name, temperature, score]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        website:
+          type: string
+        country:
+          type: string
+        industry:
+          type: string
+        accountType:
+          type: string
+        temperature:
+          type: string
+          enum: [hot, warm, cold]
+        score:
+          type: integer
+        stage:
+          type: string
+        signal:
+          type: string
+    AccountDetail:
+      allOf:
+        - $ref: '#/components/schemas/Account'
+        - type: object
+          properties:
+            contacts:
+              type: array
+              items:
+                $ref: '#/components/schemas/Contact'
+            signals:
+              type: array
+              items:
+                $ref: '#/components/schemas/Signal'
+            evidence:
+              type: array
+              items:
+                $ref: '#/components/schemas/Evidence'
+            recommendedRoute:
+              $ref: '#/components/schemas/AcquisitionRoute'
+    Contact:
+      type: object
+      required: [id, accountId, name]
+      properties:
+        id:
+          type: string
+        accountId:
+          type: string
+        name:
+          type: string
+        title:
+          type: string
+        roleType:
+          type: string
+        confidence:
+          type: number
+    Signal:
+      type: object
+      required: [id, accountId, signalType, description]
+      properties:
+        id:
+          type: string
+        accountId:
+          type: string
+        signalType:
+          type: string
+        description:
+          type: string
+        relevanceScore:
+          type: number
+        confidence:
+          type: number
+    Evidence:
+      type: object
+      required: [id, sourceType, claim]
+      properties:
+        id:
+          type: string
+        sourceType:
+          type: string
+        sourceTitle:
+          type: string
+        sourceUri:
+          type: string
+        claim:
+          type: string
+        confidence:
+          type: number
+    RouteRecommendationRequest:
+      type: object
+      required: [campaignId, productDnaId, accountId]
+      properties:
+        campaignId:
+          type: string
+        productDnaId:
+          type: string
+        accountId:
+          type: string
+        constraints:
+          type: object
+        context:
+          type: object
+    AcquisitionRoute:
+      type: object
+      required: [id, routeType, score, firstAction]
+      properties:
+        id:
+          type: string
+        routeType:
+          type: string
+          enum: [key_person, content_nurture, marketplace, signal_trigger, channel_partner, data_completion, hold]
+        score:
+          type: integer
+        firstAction:
+          type: object
+        steps:
+          type: array
+          items:
+            type: string
+        requiredMaterials:
+          type: array
+          items:
+            type: string
+        reasons:
+          type: array
+          items:
+            type: object
+        alternativeRoutes:
+          type: array
+          items:
+            type: string
+        riskFlags:
+          type: array
+          items:
+            type: string
+        handoffCondition:
+          type: string
+    ActionStatus:
+      type: string
+      enum: [draft, pending_review, editing, approved, scheduled, in_progress, completed, failed, blocked, rejected, reviewed, cancelled, opportunity_created]
+    ActionItem:
+      type: object
+      required: [id, title, actionType, status]
+      properties:
+        id:
+          type: string
+        accountId:
+          type: string
+        routeId:
+          type: string
+        title:
+          type: string
+        actionType:
+          type: string
+        priority:
+          type: string
+        status:
+          $ref: '#/components/schemas/ActionStatus'
+        dueAt:
+          type: string
+          format: date-time
+        impact:
+          type: string
+    Reply:
+      type: object
+      required: [id, accountId, intent, summary]
+      properties:
+        id:
+          type: string
+        accountId:
+          type: string
+        contactId:
+          type: string
+        intent:
+          type: string
+        summary:
+          type: string
+        suggestedNextAction:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+    Opportunity:
+      type: object
+      required: [id, accountId, stage]
+      properties:
+        id:
+          type: string
+        accountId:
+          type: string
+        stage:
+          type: string
+        handoffPack:
+          type: object
+    ReviewMetric:
+      type: object
+      required: [metricDate, metricKey, metricValue]
+      properties:
+        metricDate:
+          type: string
+          format: date
+        metricKey:
+          type: string
+        metricValue:
+          type: number
+        dimensions:
+          type: object
+    ErrorResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        code:
+          type: string
+

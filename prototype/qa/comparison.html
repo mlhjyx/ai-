@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design QA Comparison</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 18px;
+        background: #eef3f6;
+        color: #121a22;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      figure {
+        margin: 0;
+        border: 1px solid #d7e1e8;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+      }
+      figcaption {
+        padding: 10px 12px;
+        border-bottom: 1px solid #d7e1e8;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid">
+      <figure>
+        <figcaption>Source visual target</figcaption>
+        <img src="./source-visual-target.png" alt="Source visual target" />
+      </figure>
+      <figure>
+        <figcaption>Rendered prototype at 1440 x 1024</figcaption>
+        <img src="./home-1440.png" alt="Rendered prototype" />
+      </figure>
+    </div>
+  </body>
+</html>
